@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://w.soundcloud.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://w.soundcloud.com; connect-src 'self' https://fonts.googleapis.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#04050a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Christmas Tree Code Photo Book</title>
+<!--
+  Christmas Tree Code Photo Book
+  Created by Carlos Guzman · https://envynet.com
+  GitHub & Instagram: @guzmanzerouno
+  Free to use and adapt. Keeping this author credit is a condition of the license (see LICENSE).
+-->
+<meta name="author" content="Carlos Guzman">
+<meta name="creator" content="Carlos Guzman · envynet.com · @guzmanzerouno">
+<link rel="author" href="https://envynet.com">
+<link rel="me" href="https://github.com/guzmanzerouno">
+<link rel="me" href="https://www.instagram.com/guzmanzerouno/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎄%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04050a; --panel: #0a0d13; --line: #161b23; --ink: #c9d1d9; --dim: #6e7681; --faint: #3a414b;
+    --amber: #f2b45c; --green: #46d97c; --red: #ff6b5e;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: var(--mono); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+         -webkit-touch-callout: none; }
+  button, input { font: inherit; color: inherit; }
+
+  #app { position: fixed; inset: 0; margin: 0 auto; max-width: 520px; height: 100dvh; background: var(--bg);
+         display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── scene ── */
+  #stage { position: relative; flex: 0 0 65.5%; overflow: hidden; background: var(--bg); touch-action: none; cursor: grab; }
+  #scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+  #stage > div, #keys { position: absolute; font-size: 9.5px; line-height: 1.75; letter-spacing: .02em; pointer-events: none; }
+  #clock { top: calc(8px + env(safe-area-inset-top)); right: 12px; color: var(--amber); font-size: 10px !important; white-space: pre; }
+  #clock i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); margin-right: 6px;
+             vertical-align: 1px; animation: blink 1.1s steps(2, jump-none) infinite; }
+  @keyframes blink { to { opacity: 0; } }
+  #song { top: calc(27px + env(safe-area-inset-top)); right: 12px; width: 124px; overflow: hidden; color: #8b949e; white-space: nowrap;
+          opacity: 0; transition: opacity .8s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  #song span { display: inline-block; padding-left: 100%; animation: slide 13s linear infinite; }
+  @keyframes slide { to { transform: translateX(-100%); } }
+  body.live.music #song { opacity: 1; }
+  #hud { left: 12px; bottom: 7px; color: #5a626d; white-space: pre; line-height: 1.5 !important; }
+  #hud b { display: block; font-weight: 500; color: #6e7681; margin-bottom: 2px; }
+  #clock, #hud { opacity: 0; transition: opacity .8s; }
+  body.live #clock, body.live #hud { opacity: 1; }
+  #keys { top: calc(6px + env(safe-area-inset-top)); left: 8px; display: flex; gap: 2px; pointer-events: auto; opacity: 0; transition: opacity .8s; }
+  body.live #keys { opacity: 1; }
+  #keys button { width: 32px; height: 32px; border: 0; background: none; color: #77808c; font-size: 14px; cursor: pointer; padding: 0; }
+  #keys button:active { color: var(--amber); }
+  #keys button.off { color: #343a43; text-decoration: line-through; }
+  body.hush #k-music { color: var(--amber); text-decoration: none; animation: nudge .9s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: scale(1.45); } }
+  #keys svg { display: block; margin: auto; }
+  #keys button.ready { color: var(--amber); }
+  body.filming #keys { display: none; }
+  #rec { position: absolute; top: calc(6px + env(safe-area-inset-top)); left: 8px; display: none; align-items: center; height: 34px;
+         padding-left: 11px; border: 1px solid rgba(255, 107, 94, .5); border-radius: 17px; background: rgba(8, 10, 16, .84); color: #ffb4ad;
+         font-size: 10px; letter-spacing: .05em; white-space: pre; overflow: hidden; }
+  #rec i { flex: none; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--red);
+           animation: blink 1.1s steps(2, jump-none) infinite; }
+  #rec.paused i { animation: none; background: #8b949e; }
+  #rec button { width: 38px; height: 34px; padding: 0; border: 0; border-left: 1px solid rgba(255, 107, 94, .26); background: none;
+                color: #f0f3f6; cursor: pointer; }
+  #rec-pause { margin-left: 10px; }
+  #rec button:active { color: var(--amber); }
+  #rec svg { display: block; margin: auto; }
+  #rec .go, #rec.paused .hold { display: none; }
+  #rec.paused .go { display: block; }
+  body.filming #rec { display: flex; }
+  #reel { position: absolute; left: 12px; right: 12px; bottom: 70px; z-index: 3; display: none; flex-direction: column; gap: 10px; padding: 12px 14px;
+          border: 1px solid rgba(242, 180, 92, .45); border-radius: 10px; background: rgba(8, 10, 16, .95); font-size: 10.5px; line-height: 1.55;
+          cursor: default; }
+  #reel.on { display: flex; }
+  #reel b { display: block; margin-bottom: 2px; font-size: 12.5px; color: #f0f3f6; }
+  #reel span { color: #8b949e; }
+  #reel-bar { display: none; height: 4px; border-radius: 2px; background: #1b2028; overflow: hidden; }
+  #reel-bar u { display: block; width: 0; height: 100%; background: var(--amber); transition: width .4s linear; }
+  #reel.busy #reel-bar { display: block; }
+  #reel.busy nav .main { display: none; }
+  #reel.busy nav { justify-content: flex-end; }
+  #reel nav { display: flex; align-items: center; gap: 8px; }
+  #reel nav .main { flex: 1; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--amber); border-radius: 7px;
+                    background: var(--amber); color: #14100a; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
+  #reel nav .main + .main { background: none; color: var(--amber); }
+  #reel nav .main[hidden] { display: none; }
+  #reel nav #reel-share[hidden] + .main { background: var(--amber); color: #14100a; }
+  #toast { position: absolute; left: 50%; top: calc(48px + env(safe-area-inset-top)); z-index: 4; transform: translateX(-50%); width: max-content; max-width: 86%; margin: 0; padding: 8px 12px;
+           border: 1px solid var(--line); border-radius: 8px; background: rgba(8, 10, 16, .95); color: var(--ink); font-size: 10.5px; line-height: 1.5;
+           text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  #toast.on { opacity: 1; }
+  #reel-canvas { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
+
+  /* ── code panel ── */
+  #code { position: relative; flex: 1 1 0; min-height: 0; background: var(--panel); border-top: 1px solid var(--line);
+          display: flex; flex-direction: column; font-size: clamp(8.6px, 2.5vw, 10.8px); }
+  #code header { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 7px 12px 6px;
+                 color: #aeb6bf; border-bottom: 1px solid var(--line); }
+  #run { color: var(--amber); white-space: pre; }
+  #run i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); margin-right: 5px; vertical-align: 1px; }
+  #scroll { position: relative; flex: 1; overflow: hidden;
+            -webkit-mask-image: linear-gradient(#0000, #000 13%, #000 80%, #0000); mask-image: linear-gradient(#0000, #000 13%, #000 80%, #0000); }
+  #lines { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  #lines div { display: flex; height: 1.62em; line-height: 1.62em; white-space: pre; }
+  #lines i { flex: none; width: 3.4em; padding-right: 1em; text-align: right; font-style: normal; color: var(--faint); }
+  #lines div.on { background: rgba(125, 135, 150, .14); }
+  #lines div.on i { color: #8b949e; }
+  .k { color: #ff7b72; } .f { color: #79c0ff; } .n { color: #ffa657; } .s { color: #a5d6ff; } .c { color: #6e7681; }
+
+  /* ── intro ── */
+  #intro { position: absolute; inset: 0; z-index: 5; display: flex; overflow-y: auto; padding: calc(18px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom));
+           background: linear-gradient(rgba(4, 5, 10, .6), rgba(4, 5, 10, .86) 38%, rgba(4, 5, 10, .97) 66%);
+           transition: opacity .9s ease, visibility 0s linear 0s; }
+  body.live #intro { opacity: 0; pointer-events: none; }
+  .card { margin: auto; width: min(88%, 344px); display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .card h1 { margin: 0; font-size: 23px; line-height: 1.22; font-weight: 800; letter-spacing: -.02em; color: #f0f3f6; }
+  .card h1 span { display: block; color: var(--green); }
+  .card h1 span::after { content: "▍"; color: var(--amber); margin-left: 2px; animation: blink 1.1s steps(2, jump-none) infinite; }
+  .lead { margin: 9px 0 14px; font-size: 11.5px; line-height: 1.65; color: #8b949e; max-width: 30ch; }
+
+  #langs { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 10px; display: flex; }
+  #langs button { border: 0; background: none; padding: 7px 6px; font-size: 10px; letter-spacing: .08em; color: #4a525d; cursor: pointer; }
+  #langs button.on { color: var(--amber); }
+
+  .shelf { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 10px; color: var(--dim); }
+  #slots { display: flex; gap: 9px; }
+  #slots button { position: relative; width: 36px; height: 36px; padding: 0; border: 1.5px dashed rgba(242, 180, 92, .4); border-radius: 50%;
+                  background: #080a10; overflow: hidden; color: var(--dim); font-size: 11px; cursor: pointer; }
+  #slots button.has { border-style: solid; }
+  #slots button.on { border-color: var(--amber); color: var(--amber); box-shadow: 0 0 0 2.5px rgba(242, 180, 92, .2); }
+  #slots canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  #slots b { font-weight: 500; }
+  #slots button.has canvas { display: block; }
+  #slots button.has b { display: none; }
+
+  .photo { display: flex; align-items: center; gap: 12px; }
+  .ring { position: relative; width: 132px; height: 132px; border-radius: 50%; overflow: hidden; flex: none; background: #080a10; }
+  #ring { border: 1.5px dashed rgba(242, 180, 92, .75); cursor: pointer; touch-action: none; }
+  #ring.has { border-style: solid; cursor: grab; }
+  #crop { width: 100%; height: 100%; display: block; }
+  #empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+           color: var(--amber); font-size: 11px; pointer-events: none; }
+  #empty b { font-size: 34px; font-weight: 400; line-height: 1; }
+  #ring.has #empty { display: none; }
+  .arrow { color: var(--faint); font-size: 13px; }
+  #mirror { border: 1.5px solid rgba(242, 180, 92, .28); display: flex; align-items: center; justify-content: center; }
+  #preview { width: 100%; height: 100%; display: block; }
+  #mirror em { position: absolute; font-style: normal; font-size: 10px; line-height: 1.5; color: var(--faint); }
+  #mirror.has em { display: none; }
+
+  #tools { display: flex; align-items: center; gap: 10px; margin-top: 12px; width: 100%; height: 26px; visibility: hidden; }
+  #tools.has { visibility: visible; }
+  #tools input { flex: 1; min-width: 0; accent-color: var(--amber); height: 22px; }
+  #tools button, .link { border: 0; background: none; padding: 4px 2px; font-size: 10.5px; color: #8b949e; text-decoration: underline;
+                        text-underline-offset: 3px; cursor: pointer; }
+  .hint { margin: 8px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--dim); min-height: 2.9em; }
+
+  .field { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 0 12px; height: 42px;
+           border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 13, 19, .8); }
+  .field span { font-size: 10px; color: var(--dim); }
+  .field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 13px; font-weight: 700; letter-spacing: .06em;
+                 color: #f0f3f6; text-transform: uppercase; user-select: text; -webkit-user-select: text; }
+  .field:focus-within { border-color: rgba(242, 180, 92, .6); }
+  .field.sub { margin-top: 6px; height: 38px; }
+  .field.sub input { font-size: 12px; font-weight: 500; letter-spacing: .02em; text-transform: none; }
+  .field input::placeholder { color: #3a414b; font-weight: 400; }
+
+  .track { width: 100%; margin-top: 10px; padding: 9px 10px 10px; border: 1px solid var(--line); border-radius: 8px;
+           background: rgba(10, 13, 19, .8); text-align: left; }
+  .track p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 2px 8px; font-size: 11px; }
+  .pick { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; color: #f0f3f6; font-weight: 700; }
+  .pick select { flex: 1; min-width: 0; margin: 0; padding: 2px 15px 3px 0; border: 0; border-bottom: 1px dashed rgba(242, 180, 92, .55); border-radius: 0;
+                 background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f2b45c' stroke-width='1.6'/%3E%3C/svg%3E") right 1px center / 9px no-repeat;
+                 -webkit-appearance: none; appearance: none; font: inherit; color: #f0f3f6; white-space: nowrap; overflow: hidden;
+                 text-overflow: ellipsis; outline: 0; cursor: pointer; }
+  .pick option { background: #0a0d13; color: #c9d1d9; font-weight: 400; }
+  .track em { flex: none; max-width: 42%; font-style: normal; font-size: 9.5px; color: var(--amber); text-align: right; }
+  #sc { display: block; width: 100%; height: 96px; border: 0; border-radius: 5px; background: #0d1016;
+        filter: invert(.92) hue-rotate(180deg) saturate(1.5); }
+
+  #go { width: 100%; height: 50px; margin-top: 14px; border: 0; border-radius: 8px; background: var(--amber); color: #14100a;
+        font-size: 13.5px; font-weight: 800; letter-spacing: .02em; cursor: pointer; transition: transform .12s, filter .2s; }
+  #go:active { transform: scale(.98); }
+  #go[disabled] { filter: saturate(.3) brightness(.7); }
+  #skip { margin-top: 8px; display: none; }
+  body.stuck #skip { display: inline-block; }
+  .fine { margin: 12px 0 0; font-size: 9.5px; line-height: 1.6; color: var(--faint); }
+  @media (max-height: 720px) {                   /* short phones: everything a little more compact */
+    .card h1 { font-size: 20px; }
+    .lead { margin: 5px 0 9px; }
+    .shelf { margin-bottom: 8px; }
+    #slots button { width: 32px; height: 32px; }
+    .ring { width: 108px; height: 108px; }
+    #tools { margin-top: 8px; }
+    .hint { margin-top: 4px; min-height: 0; }
+    .field, .track, #go { margin-top: 8px; }
+    .field { height: 40px; }
+    .field.sub { margin-top: 5px; height: 36px; }
+    #sc { height: 84px; }
+    .fine { margin-top: 8px; }
+  }
+  @media (max-height: 660px) {                   /* the smallest ones: the tagline gives up its place */
+    .lead { display: none; }
+    .card h1 { margin-bottom: 8px; }
+    #sc { height: 76px; }
+  }
+  @media (max-width: 350px) {
+    .card h1 { font-size: 18px; }
+    #langs button { padding: 7px 4px; }
+  }
+  #nogl { display: none; position: absolute; inset: 0; z-index: 9; align-items: center; justify-content: center; padding: 30px; text-align: center;
+          background: var(--bg); font-size: 12px; line-height: 1.7; color: #8b949e; }
+  body.nogl #nogl { display: flex; }
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="stage">
+    <canvas id="scene"></canvas>
+    <div id="clock"><i></i><span id="clock-t">t 00.00s</span></div>
+    <div id="song"><span>♪ Wham! · Last Christmas &nbsp;&nbsp;&nbsp; ♪ Wham! · Last Christmas</span></div>
+    <div id="hud"><b>@guzmanzerouno</b><span id="hud-a">rotation 000.00°     lights    0</span>
+<span id="hud-b">letters 0</span></div>
+    <nav id="keys">
+      <button id="k-music" data-label="kMusic" aria-label="música">♪</button>
+      <button id="k-again" data-label="kAgain" aria-label="repetir">↻</button>
+      <button id="k-film" data-label="kFilm" aria-label="descargar video"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg></button>
+      <button id="k-edit" data-label="kEdit" aria-label="cambiar fotos o mensaje">✎</button>
+    </nav>
+    <nav id="rec">
+      <i></i><span id="rec-t">REC 0:00 / 1:00</span>
+      <button id="rec-pause" data-label="filmPause" aria-label="pausar o seguir la grabación"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path class="hold" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="go" d="M7 4l13 8-13 8z"/></svg></button>
+      <button id="rec-stop" data-label="filmStop" aria-label="terminar y guardar el video"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M5 5h14v14H5z"/></svg></button>
+    </nav>
+    <aside id="reel">
+      <p style="margin:0"><b id="reel-title">Tu video está listo</b><span id="reel-note">Va sin sonido: ponle la canción al publicarlo.</span></p>
+      <i id="reel-bar"><u></u></i>
+      <nav>
+        <button id="reel-share" class="main" data-say="share">compartir</button>
+        <a id="reel-save" class="main" data-say="save">guardar video</a>
+        <button id="reel-close" class="link" data-say="close">cerrar</button>
+      </nav>
+    </aside>
+    <p id="toast"></p>
+    <canvas id="reel-canvas"></canvas>
+  </section>
+
+  <section id="code">
+    <header><span>arbolito.js</span><span id="run"><i></i>running · <span id="fps">60</span> fps</span></header>
+    <div id="scroll"><div id="lines"></div></div>
+  </section>
+
+  <section id="intro">
+    <nav id="langs" data-label="lang" aria-label="idioma">
+      <button data-lang="es">ES</button><button data-lang="en">EN</button><button data-lang="pt">PT</button>
+    </nav>
+    <div class="card">
+      <h1>Christmas Tree <span>Code Photo Book</span></h1>
+      <p class="lead" data-say="lead">Un árbol de Navidad en 3D que se escribe solo, letra por letra.</p>
+
+      <div class="shelf"><span data-say="photos">fotos</span><nav id="slots">
+        <button aria-label="1"><canvas width="72" height="72"></canvas><b>1</b></button>
+        <button aria-label="2"><canvas width="72" height="72"></canvas><b>2</b></button>
+        <button aria-label="3"><canvas width="72" height="72"></canvas><b>3</b></button>
+      </nav></div>
+      <div class="photo">
+        <div class="ring" id="ring">
+          <canvas id="crop" width="384" height="384"></canvas>
+          <div id="empty"><b>+</b><span id="empty-n">foto 1</span></div>
+        </div>
+        <span class="arrow">→</span>
+        <div class="ring" id="mirror"><canvas id="preview"></canvas><em data-say="mirror">tu foto,<br>en letras</em></div>
+      </div>
+      <div id="tools">
+        <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" data-label="zoom" aria-label="acercar la foto">
+        <button id="swap" data-say="swap">cambiar</button>
+        <button id="drop" data-say="drop">quitar</button>
+      </div>
+      <p class="hint" id="hint">Opcional: sube hasta 3 fotos. Cada una se vuelve un adorno del árbol, dibujado con código.</p>
+      <input id="file" type="file" accept="image/*" hidden>
+
+      <label class="field"><span data-say="msgLabel">mensaje</span><input id="msg" maxlength="22" value="FELIZ NAVIDAD 2026" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <label class="field sub"><span data-say="subLabel">debajo</span><input id="sub" maxlength="32" data-hold="subHold" placeholder="otra línea (opcional)" autocomplete="off" spellcheck="false"></label>
+
+      <div class="track">
+        <p><label class="pick">♪<select id="pick" data-label="songPick" aria-label="elegir canción"></select></label><em id="tune">cargando canción…</em></p>
+        <iframe id="sc" title="SoundCloud" allow="autoplay; encrypted-media" scrolling="no"></iframe>
+      </div>
+
+      <button id="go">▶&nbsp; encender el arbolito</button>
+      <button id="skip" class="link" data-say="skip">seguir sin música</button>
+      <p class="fine" data-say="fine">Tus fotos nunca salen de tu teléfono: todo se dibuja aquí mismo.</p>
+    </div>
+  </section>
+
+  <div id="nogl" data-say="nogl">Este navegador no tiene WebGL activo,<br>y el arbolito lo necesita para dibujarse.</div>
+</main>
+<script src="arbolito.js"></script>
+<script src="panel.js"></script>
+<script src="video.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

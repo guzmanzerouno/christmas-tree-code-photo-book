@@ -101,8 +101,6 @@ Each frame, the engine aims the camera, clears the grid and fills it from back t
 
 Created by **Carlos Guzman** — [envynet.com](https://envynet.com) — [@guzmanzerouno](https://github.com/guzmanzerouno) on GitHub and [Instagram](https://www.instagram.com/guzmanzerouno/).
 
-Inspired by the ASCII Christmas tree animations shared by @dwcminh.ascii.
-
 ## License
 
 Free to use, copy, modify and share under the [MIT License](LICENSE), with one added condition: **the author credit `@guzmanzerouno` must not be removed**. It has to stay in the source files and in the signature the app shows on screen and in its videos. You are welcome to add your own name next to it.

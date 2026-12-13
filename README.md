@@ -1,6 +1,6 @@
 # Christmas Tree Code Photo Book
 
-A 3D Christmas tree made of letters that writes itself, line of code by line of code — and hangs your photos on it as ornaments drawn with characters.
+A 3D ASCII art Christmas tree that writes itself, line of code by line of code — and hangs your photos on it as ornaments drawn with characters.
 
 It is a phone-first web page with no build step and no libraries: open it, add up to three photos, write a message, pick a song and watch the tree program itself. When it is done you can save a one-minute video of your own tree.
 
@@ -108,7 +108,7 @@ Free to use, copy, modify and share under the [MIT License](LICENSE), with one a
 
 ## En español
 
-Un árbol de Navidad en 3D hecho de letras que se programa solo y cuelga tus fotos como adornos dibujados con caracteres.
+Un árbol de Navidad en 3D hecho con arte ASCII (dibujado con letras) que se programa solo y cuelga tus fotos como adornos.
 
 1. Toca un espacio de foto (1, 2, 3), elige una imagen, arrástrala para encuadrarla y acércala hasta que la cara llene el círculo.
 2. Escribe tu mensaje y, si quieres, una segunda línea.

@@ -54,7 +54,7 @@ Then open `http://localhost:8791`. The server also prints an address for a phone
 Two things to know when testing:
 
 - The three official song uploads are copy-protected (DRM). Browsers only play them on `https` or on `localhost`, so over a plain `http://192.168…` address only the first song plays, and the page says so.
-- To publish it, upload the folder to any static host. The `_headers` file sets the security headers on Cloudflare Pages.
+- To publish it, upload the folder to any static host. The `_headers` file sets the security headers on Cloudflare Pages, and `publish.sh` does the upload there, stamping every script with the same version so browsers never mix two releases.
 
 ## Technologies
 

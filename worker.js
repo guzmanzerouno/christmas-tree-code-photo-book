@@ -3,7 +3,7 @@
 // Free to use and adapt — keeping this author credit is a condition of the license (see LICENSE).
 
 self.document = { createElement: () => new OffscreenCanvas(2, 2) };   // the engine only asks the page for a canvas to draw letters on
-importScripts('arbolito.js', 'panel.js', 'video.js');
+importScripts(...['arbolito.js', 'panel.js', 'video.js'].map(file => file + self.location.search));   // the same release as the page
 
 async function letters(css) {                   // the same typeface as the page, so the video looks like the screen
   try {

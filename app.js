@@ -2,6 +2,7 @@
 // Christmas Tree Code Photo Book · by Carlos Guzman · envynet.com · @guzmanzerouno (GitHub & Instagram)
 // Free to use and adapt — keeping this author credit is a condition of the license (see LICENSE).
 const $ = id => document.getElementById(id);
+const VERSION = document.currentScript ? new URL(document.currentScript.src).search : '';   // every file of one release carries the same stamp
 const show = { on: false, waiting: false, t0: 0, last: 0, t: -1, fps: 60, frames: 0 };
 
 // ───────── languages ─────────
@@ -160,7 +161,7 @@ function paintHud() {
 // ───────── code panel: the real file, colored, with its "running" line (its model lives in panel.js) ─────────
 async function loadCode() {
   let src = '';
-  try { src = await (await fetch('arbolito.js')).text(); } catch (e) { return; }
+  try { src = await (await fetch('arbolito.js' + VERSION)).text(); } catch (e) { return; }
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   readCode(src);
   $('lines').innerHTML = code.toks.map((toks, i) => `<div><i>${i + 1}</i><span>${
@@ -566,7 +567,7 @@ function prebake() {                            // by the time someone taps ⤓,
   if (reel.worker) reel.worker.terminate();
   if (reel.url) URL.revokeObjectURL(reel.url);
   Object.assign(reel, { sig, state: 'baking', progress: 0, id: reel.id + 1, url: '', file: null });
-  try { reel.worker = new Worker('worker.js'); } catch (e) { reel.mode = 'tape'; return; }
+  try { reel.worker = new Worker('worker.js' + VERSION); } catch (e) { reel.mode = 'tape'; return; }
   reel.worker.onmessage = event => heard(event.data);
   reel.worker.onerror = () => heard({ id: reel.id, error: 'worker' });
   const shots = slots.map(slot => slot.img && slot.rgba ? slot.rgba.buffer.slice(0) : null);

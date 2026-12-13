@@ -4,7 +4,7 @@ A 3D Christmas tree made of letters that writes itself, line of code by line of 
 
 It is a phone-first web page with no build step and no libraries: open it, add up to three photos, write a message, pick a song and watch the tree program itself. When it is done you can save a one-minute video of your own tree.
 
-**Website:** coming soon at [christmastreecode.com](https://christmastreecode.com)
+**Website:** [christmastreecode.com](https://christmastreecode.com)
 
 <p align="center">
   <img src="docs/demo.gif" alt="The tree building itself, then a photo being printed in letters" width="240">

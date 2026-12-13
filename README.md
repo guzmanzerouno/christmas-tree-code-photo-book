@@ -27,7 +27,7 @@ The three pictures in these captures are drawings made with code for the demo.
 - **Your photos become ornaments.** Up to three photos hang on the tree as gold-framed medallions. Each one is printed top to bottom in colored letters during its own close-up, one at a time.
 - **A message of your own.** One line typed letter by letter, plus an optional second line. Accents and `ñ` are supported.
 - **A song.** Four Christmas songs to choose from, played through SoundCloud's official embedded player.
-- **A video to keep.** A one-minute MP4 of your tree is rendered in the background on your own device, so the download is ready when you ask for it.
+- **A video to keep.** A one-minute MP4 of your tree is rendered in the background on your own device, so the download is ready when you ask for it. It comes in two versions: with the code panel, or the tree alone filling the phone screen.
 - **Three languages.** Spanish, English and Portuguese.
 
 ## How to use it

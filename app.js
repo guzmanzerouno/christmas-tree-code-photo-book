@@ -28,7 +28,7 @@ const WORDS = {
     filmNo: 'Este navegador no puede grabar el video. Usa la grabación de pantalla del teléfono.',
     reelTitle: 'Tu video está listo', reelNote: 'Va sin sonido: ponle la canción al publicarlo.',
     bakeTitle: 'Preparando tu video…', bakeNote: 'Un minuto de tu árbol, sin sonido. Puedes seguir mirando mientras termina.',
-    share: 'compartir', save: 'guardar video', close: 'cerrar',
+    share: 'compartir', saveShare: 'guardar o compartir', save: 'guardar video', close: 'cerrar', withCode: 'con código', noCode: 'sin código',
   },
   en: {
     lead: 'A 3D Christmas tree that writes itself, letter by letter.',
@@ -51,7 +51,7 @@ const WORDS = {
     filmNo: 'This browser can\'t record the video. Use your phone\'s screen recording instead.',
     reelTitle: 'Your video is ready', reelNote: 'It has no sound: add the song when you post it.',
     bakeTitle: 'Preparing your video…', bakeNote: 'One minute of your tree, without sound. Keep watching while it finishes.',
-    share: 'share', save: 'save video', close: 'close',
+    share: 'share', saveShare: 'save or share', save: 'save video', close: 'close', withCode: 'with code', noCode: 'without code',
   },
   pt: {
     lead: 'Uma árvore de Natal em 3D que se escreve sozinha, letra por letra.',
@@ -74,7 +74,7 @@ const WORDS = {
     filmNo: 'Este navegador não consegue gravar o vídeo. Use a gravação de tela do telefone.',
     reelTitle: 'Seu vídeo está pronto', reelNote: 'Vai sem som: coloque a música ao publicar.',
     bakeTitle: 'Preparando seu vídeo…', bakeNote: 'Um minuto da sua árvore, sem som. Pode continuar assistindo enquanto termina.',
-    share: 'compartilhar', save: 'salvar vídeo', close: 'fechar',
+    share: 'compartilhar', saveShare: 'salvar ou compartilhar', save: 'salvar vídeo', close: 'fechar', withCode: 'com código', noCode: 'sem código',
   },
 };
 let lang = 'es';
@@ -544,9 +544,11 @@ $('k-edit').addEventListener('click', () => {
 });
 
 // ───────── video: a worker renders the minute in the background as soon as the tree lights up; ⤓ just hands it over ─────────
-const reel = { mode: 'bake', state: 'idle', progress: 0, sig: '', id: 0, worker: null, url: '', file: null,
+// Two takes of the same minute: one with the code panel, as on screen, and one with the tree alone filling the phone screen.
+const reel = { mode: 'bake', sig: '', id: 0, pick: 0, worker: null, takes: [{ code: true, state: 'idle' }, { code: false, state: 'idle' }],
                on: false, keep: false, held: 0, sang: false, g: null, tape: null, chunks: [], box: null, label: '' };
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap';
+const PHONE = matchMedia('(pointer: coarse)').matches;          // on a phone, sharing is the way into the photo gallery
 
 function toast(key) {
   $('toast').textContent = say(key);
@@ -559,58 +561,70 @@ function frameBox(s) {                          // where everything sits on scre
   return { s, w: scene.width, top: scene.height, panel: panel.height, head: $('code').firstElementChild.getBoundingClientRect().height,
            fs: parseFloat(getComputedStyle($('code')).fontSize) };
 }
-function prebake() {                            // by the time someone taps ⤓, the video is already waiting
+function forget(take) {                         // drops a take's file
+  if (take.url) URL.revokeObjectURL(take.url);
+  Object.assign(take, { state: 'idle', progress: 0, url: '', file: null });
+}
+function prebake() {                            // by the time someone taps ⤓, the videos are already waiting
   if (reel.mode !== 'bake' || !show.on) return;
   if (!code.lines.length) return setTimeout(prebake, 600);       // the code panel isn't loaded yet
   const box = frameBox(2), sig = JSON.stringify([MESSAGE, SIGNED, box, show.kept]);
-  if (sig === reel.sig && reel.state !== 'failed') return;       // same tree as before: that video still stands
+  if (sig === reel.sig && reel.takes.every(take => take.state !== 'failed')) return;   // same tree as before: those videos still stand
   if (reel.worker) reel.worker.terminate();
-  if (reel.url) URL.revokeObjectURL(reel.url);
-  Object.assign(reel, { sig, state: 'baking', progress: 0, id: reel.id + 1, url: '', file: null });
+  reel.takes.forEach(forget);
+  Object.assign(reel, { sig, id: reel.id + 1 });
   try { reel.worker = new Worker('worker.js' + VERSION); } catch (e) { reel.mode = 'tape'; return; }
   reel.worker.onmessage = event => heard(event.data);
-  reel.worker.onerror = () => heard({ id: reel.id, error: 'worker' });
-  const shots = slots.map(slot => slot.img && slot.rgba ? slot.rgba.buffer.slice(0) : null);
-  reel.worker.postMessage({
-    id: reel.id, width: box.w, height: box.top, dpr: 2, box, lineH: code.h, lineTop: code.top, photos: shots, message: MESSAGE, signed: SIGNED,
-    sign: $('hud').firstElementChild.textContent, seconds: LIMIT, bitrate: clamp(box.w * (box.top + box.panel) * 9.6, 2e6, 6e6),
-    source: code.lines.join('\n'), fontCss: FONT_CSS,
-  }, shots.filter(Boolean));
+  reel.worker.onerror = () => heard({ id: reel.id, take: 0, error: 'worker' });
+  reel.takes.forEach((take, k) => {             // the worker takes them one after the other
+    const shots = slots.map(slot => slot.img && slot.rgba ? slot.rgba.buffer.slice(0) : null);
+    take.state = 'baking';
+    reel.worker.postMessage({
+      id: reel.id, take: k, code: take.code, width: box.w, height: box.top, dpr: 2, box, lineH: code.h, lineTop: code.top, photos: shots,
+      message: MESSAGE, signed: SIGNED, sign: $('hud').firstElementChild.textContent, seconds: LIMIT,
+      bitrate: clamp(box.w * (box.top + box.panel) * 9.6, 2e6, 6e6), source: code.lines.join('\n'), fontCss: FONT_CSS,
+    }, shots.filter(Boolean));
+  });
   paintReel();
 }
-function heard(msg) {                           // news from the worker: progress, the finished file, or that it can't
+function heard(msg) {                           // news from the worker: progress, a finished file, or that it can't
   if (msg.id !== reel.id) return;
-  if (msg.progress !== undefined) { reel.progress = msg.progress; return paintReel(); }
-  reel.worker.terminate(); reel.worker = null;
-  if (msg.blob) {
-    reel.state = 'ready';
-    offer(msg.blob, 'video/mp4');
-  } else {                                      // this browser can't do it off screen: fall back to recording what's on screen
-    Object.assign(reel, { state: 'failed', mode: 'tape' });
+  const take = reel.takes[msg.take];
+  if (msg.progress !== undefined) take.progress = msg.progress;
+  else if (msg.blob) offer(msg.blob, 'video/mp4', take);
+  else {                                        // this browser can't do it off screen: fall back to recording what's on screen
+    reel.worker.terminate(); reel.worker = null;
+    reel.takes.forEach(one => { one.state = 'failed'; });
+    Object.assign(reel, { mode: 'tape', pick: 0 });
     if ($('reel').classList.contains('on')) { $('reel').classList.remove('on'); startTape(); }
   }
+  if (reel.worker && reel.takes.every(one => one.file)) { reel.worker.terminate(); reel.worker = null; }
   paintReel();
 }
-function offer(blob, kind) {                    // the file, ready to save or share
-  const name = `christmas-tree-2026.${kind.includes('mp4') ? 'mp4' : 'webm'}`;
-  if (reel.url) URL.revokeObjectURL(reel.url);
-  reel.url = URL.createObjectURL(blob);
-  reel.file = new File([blob], name, { type: kind });
-  Object.assign($('reel-save'), { href: reel.url, download: name });
-  $('reel-share').hidden = !(navigator.canShare && navigator.canShare({ files: [reel.file] }));
+function offer(blob, kind, take) {              // a file, ready to save or share
+  const name = `christmas-tree-2026${take.code ? '-code' : ''}.${kind.includes('mp4') ? 'mp4' : 'webm'}`;
+  if (take.url) URL.revokeObjectURL(take.url);
+  Object.assign(take, { state: 'ready', progress: 1, url: URL.createObjectURL(blob), file: new File([blob], name, { type: kind }) });
 }
-function paintReel() {                          // the little sheet: either "preparing… 63%" or "ready"
-  const ready = !!reel.file, done = round(reel.progress * 100);
-  $('k-film').classList.toggle('ready', ready);
+function paintReel() {                          // the little sheet: which take, and either "preparing… 63%" or "ready"
+  const take = reel.takes[reel.pick], ready = !!take.file, done = round((take.progress || 0) * 100);
+  const canShare = ready && !!(navigator.canShare && navigator.canShare({ files: [take.file] }));
+  $('k-film').classList.toggle('ready', reel.takes.some(one => one.file));
   $('reel').classList.toggle('busy', !ready);
+  $('reel-kinds').hidden = reel.mode !== 'bake';
+  [...$('reel-kinds').children].forEach((key, k) => key.classList.toggle('on', k === reel.pick));
   $('reel-title').textContent = ready ? say('reelTitle') : `${say('bakeTitle')} ${done}%`;
   $('reel-note').textContent = say(ready ? 'reelNote' : 'bakeNote');
   $('reel-bar').firstElementChild.style.width = `${done}%`;
+  $('reel-share').hidden = !canShare;
+  $('reel-share').textContent = say(PHONE ? 'saveShare' : 'share');
+  $('reel-save').hidden = canShare && PHONE;     // a phone's "download" lands in Files; sharing is what reaches the gallery
+  if (ready) Object.assign($('reel-save'), { href: take.url, download: take.file.name });
 }
 function wantFilm() {                           // ⤓: hand over the video, or show how far along it is
   if (!show.on || reel.on) return;
-  if (reel.mode === 'bake' && reel.state !== 'baking' && !reel.file) prebake();
-  if (reel.mode === 'tape') return startTape();
+  if (reel.mode === 'bake' && reel.takes.every(take => take.state === 'idle' || take.state === 'failed')) prebake();
+  if (reel.mode === 'tape' && !reel.takes[0].file) return startTape();
   paintReel();
   $('reel').classList.add('on');
 }
@@ -674,7 +688,7 @@ function cut() {                                // the tape is done: the file is
   layout();
   if (!reel.keep || !reel.chunks.length) return toast('filmCut');
   const kind = (reel.tape.mimeType || reel.chunks[0].type || 'video/webm').split(';')[0];
-  offer(new Blob(reel.chunks, { type: kind }), kind);
+  offer(new Blob(reel.chunks, { type: kind }), kind, reel.takes[0]);
   reel.chunks = [];
   paintReel();
   $('reel').classList.add('on');
@@ -683,8 +697,14 @@ $('k-film').addEventListener('click', wantFilm);
 $('rec-pause').addEventListener('click', pauseFilm);
 $('rec-stop').addEventListener('click', () => stopFilm(true));
 $('reel-close').addEventListener('click', () => $('reel').classList.remove('on'));
+$('reel-kinds').addEventListener('click', e => {
+  const k = [...$('reel-kinds').children].indexOf(e.target.closest('button'));
+  if (k < 0) return;
+  reel.pick = k;
+  paintReel();
+});
 $('reel-share').addEventListener('click', () => {
-  navigator.share({ files: [reel.file], title: document.title }).catch(() => { /* the share sheet was closed */ });
+  navigator.share({ files: [reel.takes[reel.pick].file], title: document.title }).catch(() => { /* the share sheet was closed */ });
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopFilm(true); });   // no screen means no frames: what was recorded is saved
 

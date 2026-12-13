@@ -23,6 +23,7 @@ function film(g, scene, box, hud, sign, fps, t) {
   g.font = `500 9.5px ${FONT}`; g.fillStyle = '#6e7681'; g.fillText(sign, 12, top - 44.6);
   g.font = `400 9.5px ${FONT}`; g.fillStyle = '#5a626d';
   g.fillText(hud.a, 12, top - 28.4); g.fillText(hud.b, 12, top - 14.1);
+  if (!panel) return;                           // the version without code ends here: the scene fills the frame
   // code panel
   g.fillStyle = '#0a0d13'; g.fillRect(0, top, w, panel);
   g.fillStyle = '#161b23'; g.fillRect(0, top, w, 1); g.fillRect(0, top + head - 1, w, 1);
@@ -107,8 +108,9 @@ async function bake(job, report) {
   const fps = 30, total = job.seconds * fps, scene = new OffscreenCanvas(2, 2);
   scene.style = {};                             // resize() sets a display size; off screen there is none
   if (!setupGL(scene)) throw new Error('no WebGL off screen');
-  resize(scene, job.width, job.height, job.dpr);
-  const width = even(job.width * job.dpr), height = even((job.height + job.box.panel) * job.dpr);
+  const full = job.height + job.box.panel, box = job.code ? job.box : Object.assign({}, job.box, { top: full, panel: 0 });
+  resize(scene, job.width, job.code ? job.height : full, job.dpr);   // without the code panel, the tree gets the whole screen
+  const width = even(job.width * job.dpr), height = even(full * job.dpr);
   const level = Math.ceil(width / 16) * Math.ceil(height / 16) > 8192 ? '33' : '28';   // H.264 level 4.0 covers ~2 megapixels; beyond that, 5.1
   let config = null;
   for (const profile of ['6400', '4d00', '42e0']) {                                     // High, Main, Constrained Baseline
@@ -137,7 +139,7 @@ async function bake(job, report) {
     view.fade = clamp(0.4 + t / 0.9);
     frame(t, 1 / fps);
     code.cur = stepCode(t, 1 / fps);
-    film(g, scene, job.box, hudText(t), job.sign, 60, t);
+    film(g, scene, box, hudText(t), job.sign, 60, t);
     const picture = new VideoFrame(out, { timestamp: round(i * 1e6 / fps), duration: round(1e6 / fps) });
     encoder.encode(picture, { keyFrame: i % (fps * 2) === 0 });
     picture.close();

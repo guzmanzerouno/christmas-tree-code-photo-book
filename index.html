@@ -103,6 +103,10 @@
   #reel.on { display: flex; }
   #reel b { display: block; margin-bottom: 2px; font-size: 12.5px; color: #f0f3f6; }
   #reel span { color: #8b949e; }
+  #reel-kinds { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #0a0d13; }
+  #reel-kinds[hidden] { display: none; }
+  #reel-kinds button { flex: 1; height: 30px; border: 0; border-radius: 6px; background: none; color: #8b949e; font-size: 11px; cursor: pointer; }
+  #reel-kinds button.on { background: #1b2028; color: #f0f3f6; font-weight: 700; }
   #reel-bar { display: none; height: 4px; border-radius: 2px; background: #1b2028; overflow: hidden; }
   #reel-bar u { display: block; width: 0; height: 100%; background: var(--amber); transition: width .4s linear; }
   #reel.busy #reel-bar { display: block; }
@@ -263,9 +267,10 @@
     </nav>
     <aside id="reel">
       <p style="margin:0"><b id="reel-title">Tu video está listo</b><span id="reel-note">Va sin sonido: ponle la canción al publicarlo.</span></p>
+      <div id="reel-kinds"><button data-say="withCode">con código</button><button data-say="noCode">sin código</button></div>
       <i id="reel-bar"><u></u></i>
       <nav>
-        <button id="reel-share" class="main" data-say="share">compartir</button>
+        <button id="reel-share" class="main">compartir</button>
         <a id="reel-save" class="main" data-say="save">guardar video</a>
         <button id="reel-close" class="link" data-say="close">cerrar</button>
       </nav>

@@ -87,8 +87,9 @@ Each frame, the engine aims the camera, clears the grid and fills it from back t
 ## Privacy and security
 
 - Your photos never leave your device. They are cropped, processed and drawn in the browser; nothing is uploaded.
-- There is no backend, no analytics, no tracking and no cookies set by this page.
-- The only third-party requests are Google Fonts (the typeface) and SoundCloud (the player).
+- There is no backend, and this page sets no cookies.
+- The only third-party requests in this code are Google Fonts (the typeface) and SoundCloud (the player).
+- On christmastreecode.com, Cloudflare adds its Web Analytics script to count visits. It uses no cookies and does not follow people across sites. The code in this repository does not include it.
 - A Content Security Policy limits scripts, frames and connections to those sources.
 
 ## Browser support

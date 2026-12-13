@@ -31,7 +31,8 @@
     --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none;
+               touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* scrolling yes, pinch or double-tap zoom no */
   body { font-family: var(--mono); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
          -webkit-touch-callout: none; }
   button, input { font: inherit; color: inherit; }

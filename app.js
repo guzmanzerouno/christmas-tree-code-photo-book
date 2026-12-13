@@ -687,4 +687,9 @@ $('reel-share').addEventListener('click', () => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopFilm(true); });   // no screen means no frames: what was recorded is saved
 
+// ───────── no page zoom: it behaves like an app, so pinching never resizes the page (the photo cropper has its own pinch) ─────────
+for (const name of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(name, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });      // trackpad pinch on a computer
+
 boot();
